@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OSINT Finder — Public Profile & Framework Portal</title>
+  <title>OSINT Finder — Auto Public Profile Scanner</title>
   <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
   <style>
     :root {
@@ -16,13 +16,13 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --green: #22c55e;
+      --red: #ef4444;
       --amber: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 14px; min-height: 100vh; }
     .container { max-width: 720px; margin: 0 auto; }
 
-    /* Top Navbar */
     .topbar {
       display: flex; justify-content: space-between; align-items: center;
       padding: 6px 0 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
@@ -38,7 +38,6 @@
     .hero h1 { font-size: 1.38rem; font-weight: 800; margin-bottom: 5px; }
     .hero p { color: var(--muted); font-size: 0.85rem; }
 
-    /* 5 Tabs Mobile Grid */
     .tabs {
       display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
       background: var(--surface); padding: 5px; border-radius: 12px;
@@ -51,7 +50,6 @@
     }
     .tab-btn.active { background: var(--accent); color: #090d16; }
 
-    /* Search Box */
     .search-box {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 14px; padding: 14px;
@@ -70,7 +68,6 @@
     }
     .btn-primary:active { background: var(--accent-dark); }
 
-    /* Status & Share Bar */
     .status-bar {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
       margin-top: 14px; padding: 10px 14px; border-radius: 10px;
@@ -81,18 +78,18 @@
       padding: 5px 10px; border-radius: 7px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
     }
 
-    /* Result Cards */
     .results { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
     .card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 12px; padding: 14px;
     }
-    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
     .badge {
       font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 99px;
       background: rgba(56, 189, 248, 0.14); color: var(--accent);
     }
     .badge.live { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+    .badge.alert { background: rgba(239, 68, 68, 0.15); color: var(--red); }
 
     .profile-row { display: flex; gap: 12px; align-items: flex-start; }
     .profile-row img {
@@ -106,6 +103,10 @@
       font-size: 0.74rem; background: var(--bg); border: 1px solid var(--border);
       padding: 3px 8px; border-radius: 6px; color: var(--text);
     }
+    .breach-tag {
+      font-size: 0.74rem; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 4px 8px; border-radius: 6px; color: #fca5a5; font-weight: 600;
+    }
 
     .links-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
     .ext-link {
@@ -114,20 +115,12 @@
       border-radius: 9px; font-size: 0.81rem; font-weight: 600; transition: 0.15s;
     }
     .ext-link:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-inline {
-      margin-top: 10px; width: 100%; background: var(--surface-2); color: var(--accent);
-      border: 1px solid var(--accent); padding: 9px; border-radius: 8px;
-      font-size: 0.82rem; font-weight: 700; cursor: pointer;
-    }
 
-    /* OSINT Framework Tree Styles */
-    .osint-legend {
-      font-size: 0.74rem; color: var(--muted); margin-top: 8px; line-height: 1.4;
-    }
+    /* OSINT Tree */
+    .osint-legend { font-size: 0.74rem; color: var(--muted); margin-top: 8px; }
     .osint-tree { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
     details.osint-folder {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
-      padding: 8px 10px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px;
     }
     details.osint-folder[open] { border-color: rgba(56, 189, 248, 0.45); }
     details.osint-folder > summary {
@@ -135,12 +128,8 @@
       list-style: none; display: flex; align-items: center; gap: 6px;
     }
     details.osint-folder > summary::-webkit-details-marker { display: none; }
-    details.osint-folder > summary::before {
-      content: "📁"; font-size: 0.85rem;
-    }
-    details.osint-folder[open] > summary::before {
-      content: "📂";
-    }
+    details.osint-folder > summary::before { content: "📁"; font-size: 0.85rem; }
+    details.osint-folder[open] > summary::before { content: "📂"; }
     .osint-children {
       margin-top: 8px; padding-left: 10px; border-left: 1px dashed var(--border);
       display: flex; flex-direction: column; gap: 6px;
@@ -149,10 +138,7 @@
       display: flex; justify-content: space-between; align-items: center;
       text-decoration: none; background: var(--surface-2); color: var(--accent);
       padding: 8px 10px; border-radius: 7px; font-size: 0.82rem; font-weight: 600;
-      border: 1px solid transparent;
     }
-    .osint-item:hover { border-color: var(--accent); }
-    .osint-item span { color: var(--muted); font-size: 0.75rem; }
 
     .preview-img { max-width: 100%; max-height: 220px; border-radius: 10px; margin-top: 10px; display: none; }
     .loader {
@@ -169,12 +155,12 @@
   <div class="container">
     <div class="topbar">
       <div class="brand">OSINT<span>Finder</span></div>
-      <span class="pill-free">Free • Public Data</span>
+      <span class="pill-free">Auto-Scan • Free</span>
     </div>
 
     <div class="hero">
-      <h1>Public Profile & OSINT Directory</h1>
-      <p>Username, Email, Number, Photo aur OSINT Framework tools ek hi jagah</p>
+      <h1>Auto Public Profile & Footprint Scanner</h1>
+      <p>Ek click mein 15+ open databases aur public profiles khud scan karein</p>
     </div>
 
     <div class="tabs">
@@ -186,31 +172,27 @@
     </div>
 
     <div class="search-box">
-      <!-- 1. USERNAME -->
       <div id="panel-username" class="panel active">
         <div class="input-row">
-          <input type="text" id="usernameInput" placeholder="Username dalein (jaise: octocat)" onkeydown="if(event.key==='Enter') searchUsername()" />
-          <button class="btn-primary" onclick="searchUsername()">Live Profiles Scan Karein</button>
+          <input type="text" id="usernameInput" placeholder="Username dalein (jaise: torvalds ya octocat)" onkeydown="if(event.key==='Enter') searchUsername()" />
+          <button class="btn-primary" onclick="searchUsername()">13 Platforms Auto-Scan Karein</button>
         </div>
       </div>
 
-      <!-- 2. EMAIL -->
       <div id="panel-email" class="panel">
         <div class="input-row">
           <input type="email" id="emailInput" placeholder="Email dalein (jaise: name@gmail.com)" onkeydown="if(event.key==='Enter') searchEmail()" />
-          <button class="btn-primary" onclick="searchEmail()">Email Lookup Karein</button>
+          <button class="btn-primary" onclick="searchEmail()">Email & Linked Sites Auto-Scan Karein</button>
         </div>
       </div>
 
-      <!-- 3. PHONE -->
       <div id="panel-phone" class="panel">
         <div class="input-row">
           <input type="tel" id="phoneInput" placeholder="Mobile number dalein (jaise: 9876543210)" onkeydown="if(event.key==='Enter') searchPhone()" />
-          <button class="btn-primary" onclick="searchPhone()">Number Lookup Karein</button>
+          <button class="btn-primary" onclick="searchPhone()">Number Auto-Analyze Karein</button>
         </div>
       </div>
 
-      <!-- 4. PHOTO -->
       <div id="panel-photo" class="panel">
         <div class="input-row">
           <input type="file" id="photoInput" accept="image/*" onchange="analyzePhoto()" />
@@ -218,7 +200,6 @@
         </div>
       </div>
 
-      <!-- 5. OSINT FRAMEWORK TREE -->
       <div id="panel-osint" class="panel">
         <div class="input-row">
           <input type="text" id="osintSearchInput" placeholder="OSINT Framework mein tool search karein (jaise: instagram, email, face)..." oninput="filterOsintTree()" />
@@ -226,9 +207,7 @@
         <div class="osint-legend">
           <b>Tags:</b> (T) Tool • (D) Google Dork • (R) Registration zaroori • (M) URL mein khud naam dalein
         </div>
-        <div id="osintTreeContainer" class="osint-tree">
-          <p style="font-size:0.84rem;color:var(--muted);padding:8px 0;">OSINT Framework load ho raha hai...</p>
-        </div>
+        <div id="osintTreeContainer" class="osint-tree"></div>
       </div>
     </div>
 
@@ -250,6 +229,20 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    async function fetchJsonTimeout(url, options = {}, ms = 6500) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), ms);
+      try {
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        clearTimeout(id);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        clearTimeout(id);
+        return null;
+      }
     }
 
     function switchTab(type) {
@@ -276,8 +269,7 @@
     }
 
     function renderStatus(text, showShare = true) {
-      const area = document.getElementById('statusArea');
-      area.innerHTML = `
+      document.getElementById('statusArea').innerHTML = `
         <div class="status-bar">
           <span>${text}</span>
           ${showShare ? `<button class="share-btn" onclick="copyShare(this)">Copy Search Link</button>` : ''}
@@ -291,73 +283,177 @@
       });
     }
 
-    // 0. OSINT FRAMEWORK LOADER & SEARCHABLE TREE
-    async function loadOsintFramework() {
-      const container = document.getElementById('osintTreeContainer');
-      if (osintDataCache) return;
-
-      container.innerHTML = `<p style="font-size:0.84rem;color:var(--muted);padding:8px 0;"><span class="loader"></span> OSINT Framework directory load ho rahi hai...</p>`;
-      try {
-        const res = await fetch('https://raw.githubusercontent.com/lockfale/OSINT-Framework/master/public/arf.json');
-        if (!res.ok) throw new Error('Network error');
-        osintDataCache = await res.json();
-        renderOsintTree('');
-      } catch (e) {
-        container.innerHTML = `
-          <div class="card">
-            <p>Directory load karne mein network dikkat aayi. Aap seedha official site khol sakte hain:</p>
-            <a class="ext-link" style="margin-top:10px;" href="https://osintframework.com/" target="_blank" rel="noopener">OSINTFramework.com Kholein ↗</a>
-          </div>`;
-      }
+    function buildProfileCard(platform, name, handle, bio, avatar, link, tags = [], extra = '') {
+      const safeAvatar = avatar || 'https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp';
+      const tagsHtml = tags.filter(Boolean).map(t => `<span class="meta-tag">${escapeHtml(t)}</span>`).join('');
+      return `
+        <div class="card">
+          <div class="card-header">
+            <span class="badge live">● ${escapeHtml(platform)} Found</span>
+            ${extra ? `<span style="font-size:0.75rem;color:var(--muted);">${escapeHtml(extra)}</span>` : ''}
+          </div>
+          <div class="profile-row">
+            <img src="${escapeHtml(safeAvatar)}" alt="${escapeHtml(platform)}" onerror="this.src='https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp'" />
+            <div>
+              <h3>${escapeHtml(name)} ${handle ? `(${escapeHtml(handle)})` : ''}</h3>
+              ${bio ? `<p>${escapeHtml(bio)}</p>` : ''}
+              ${tagsHtml ? `<div class="meta-tags">${tagsHtml}</div>` : ''}
+              <a class="ext-link" style="margin-top:10px;" href="${escapeHtml(link)}" target="_blank" rel="noopener">${escapeHtml(platform)} Profile Kholein ↗</a>
+            </div>
+          </div>
+        </div>`;
     }
 
-    function filterOsintTree() {
-      const q = document.getElementById('osintSearchInput').value.trim().toLowerCase();
-      if (osintDataCache) renderOsintTree(q);
-    }
+    // 1. AUTO-SCANNER FOR 13 LIVE PLATFORMS
+    async function runLiveUsernameScan(raw) {
+      const u = encodeURIComponent(raw);
+      const bskyActor = raw.includes('.') ? raw : `${raw}.bsky.social`;
 
-    function renderOsintTree(query) {
-      const container = document.getElementById('osintTreeContainer');
-      if (!osintDataCache || !osintDataCache.children) return;
+      const [
+        gh, gl, rd, kb, bsky, dev, hn, chess, lichess, cf, scratch, wiki, hashnode
+      ] = await Promise.all([
+        fetchJsonTimeout(`https://api.github.com/users/${u}`),
+        fetchJsonTimeout(`https://gitlab.com/api/v4/users?username=${u}`),
+        fetchJsonTimeout(`https://www.reddit.com/user/${u}/about.json`),
+        fetchJsonTimeout(`https://keybase.io/_/api/1.0/user/lookup.json?usernames=${u}`),
+        fetchJsonTimeout(`https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=${encodeURIComponent(bskyActor)}`),
+        fetchJsonTimeout(`https://dev.to/api/users/by_username?url=${u}`),
+        fetchJsonTimeout(`https://hacker-news.firebaseio.com/v0/user/${u}.json`),
+        fetchJsonTimeout(`https://api.chess.com/pub/player/${u.toLowerCase()}`),
+        fetchJsonTimeout(`https://lichess.org/api/user/${u}`),
+        fetchJsonTimeout(`https://codeforces.com/api/user.info?handles=${u}`),
+        fetchJsonTimeout(`https://api.scratch.mit.edu/users/${u}`),
+        fetchJsonTimeout(`https://en.wikipedia.org/w/api.php?action=query&list=users&ususers=${u}&usprop=groups|editcount|registration&format=json&origin=*`),
+        fetchJsonTimeout('https://gql.hashnode.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query: 'query($u:String!){user(username:$u){username name bio{text} profilePicture location followersCount}}',
+            variables: { u: raw }
+          })
+        })
+      ]);
 
-      const html = osintDataCache.children
-        .map(child => buildOsintNode(child, query))
-        .join('');
+      let cards = [];
 
-      container.innerHTML = html || `<p style="font-size:0.84rem;color:var(--muted);padding:10px 0;">"${escapeHtml(query)}" ke liye koi tool nahi mila.</p>`;
-    }
-
-    function buildOsintNode(node, query) {
-      const name = node.name || 'Unnamed';
-      const nameMatches = query && name.toLowerCase().includes(query);
-
-      if (node.type === 'url' && node.url) {
-        if (!query || nameMatches) {
-          return `<a class="osint-item" href="${escapeHtml(node.url)}" target="_blank" rel="noopener">${escapeHtml(name)} <span>↗</span></a>`;
-        }
-        return '';
-      }
-
-      if (node.children && Array.isArray(node.children)) {
-        const childQuery = nameMatches ? '' : query;
-        const childrenHtml = node.children
-          .map(c => buildOsintNode(c, childQuery))
-          .join('');
-
-        if (!childrenHtml && query && !nameMatches) return '';
-
-        const isOpen = query ? 'open' : '';
-        return `
-          <details class="osint-folder" ${isOpen}>
-            <summary>${escapeHtml(name)}</summary>
-            <div class="osint-children">${childrenHtml}</div>
-          </details>`;
+      if (gh && gh.login) {
+        cards.push(buildProfileCard(
+          'GitHub', gh.name || gh.login, '@' + gh.login, gh.bio, gh.avatar_url, gh.html_url,
+          [gh.location ? '📍 ' + gh.location : '', 'Repos: ' + gh.public_repos, 'Followers: ' + gh.followers],
+          gh.created_at ? 'Joined ' + new Date(gh.created_at).getFullYear() : ''
+        ));
       }
 
-      return '';
+      if (Array.isArray(gl) && gl.length > 0 && gl[0].username) {
+        const g = gl[0];
+        cards.push(buildProfileCard(
+          'GitLab', g.name || g.username, '@' + g.username, 'Status: ' + (g.state || 'active'), g.avatar_url, g.web_url
+        ));
+      }
+
+      if (rd && rd.data && rd.data.name && !rd.data.is_suspended) {
+        const d = rd.data;
+        const icon = (d.icon_img || d.snoovatar_img || '').split('?')[0];
+        cards.push(buildProfileCard(
+          'Reddit', 'u/' + d.name, '', d.subreddit?.public_description || 'Reddit public user', icon,
+          `https://www.reddit.com/user/${encodeURIComponent(d.name)}`,
+          ['Karma: ' + (d.total_karma ?? 0)],
+          d.created_utc ? 'Since ' + new Date(d.created_utc * 1000).getFullYear() : ''
+        ));
+      }
+
+      if (kb && Array.isArray(kb.them) && kb.them[0] && kb.them[0].basics) {
+        const k = kb.them[0];
+        const proofs = (k.proofs_summary?.all || []).map(p => `${p.proof_type}: ${p.nametag}`);
+        cards.push(buildProfileCard(
+          'Keybase', k.profile?.full_name || k.basics.username, '@' + k.basics.username,
+          k.profile?.bio || 'Verified identity proofs', k.pictures?.primary?.url,
+          `https://keybase.io/${encodeURIComponent(k.basics.username)}`,
+          [k.profile?.location ? '📍 ' + k.profile.location : '', ...proofs]
+        ));
+      }
+
+      if (bsky && bsky.handle) {
+        cards.push(buildProfileCard(
+          'Bluesky', bsky.displayName || bsky.handle, '@' + bsky.handle, bsky.description, bsky.avatar,
+          `https://bsky.app/profile/${encodeURIComponent(bsky.handle)}`,
+          ['Followers: ' + (bsky.followersCount ?? 0), 'Posts: ' + (bsky.postsCount ?? 0)]
+        ));
+      }
+
+      if (dev && dev.username) {
+        cards.push(buildProfileCard(
+          'Dev.to', dev.name || dev.username, '@' + dev.username, dev.summary, dev.profile_image,
+          `https://dev.to/${encodeURIComponent(dev.username)}`,
+          [dev.location ? '📍 ' + dev.location : ''], dev.joined_at || ''
+        ));
+      }
+
+      if (hashnode && hashnode.data && hashnode.data.user && hashnode.data.user.username) {
+        const h = hashnode.data.user;
+        cards.push(buildProfileCard(
+          'Hashnode', h.name || h.username, '@' + h.username, h.bio?.text, h.profilePicture,
+          `https://hashnode.com/@${encodeURIComponent(h.username)}`,
+          [h.location ? '📍 ' + h.location : '', 'Followers: ' + (h.followersCount ?? 0)]
+        ));
+      }
+
+      if (hn && hn.id) {
+        const plainAbout = (hn.about || '').replace(/<[^>]*>/g, ' ').slice(0, 140);
+        cards.push(buildProfileCard(
+          'HackerNews', hn.id, '', plainAbout || 'Y Combinator HackerNews user', '',
+          `https://news.ycombinator.com/user?id=${encodeURIComponent(hn.id)}`,
+          ['Karma: ' + (hn.karma ?? 0)],
+          hn.created ? 'Since ' + new Date(hn.created * 1000).getFullYear() : ''
+        ));
+      }
+
+      if (chess && chess.username) {
+        cards.push(buildProfileCard(
+          'Chess.com', chess.name || chess.username, '@' + chess.username, '', chess.avatar, chess.url,
+          ['Followers: ' + (chess.followers ?? 0)], chess.status || ''
+        ));
+      }
+
+      if (lichess && lichess.username && !lichess.disabled) {
+        cards.push(buildProfileCard(
+          'Lichess', lichess.username, '', lichess.profile?.bio || 'Lichess player profile', '',
+          lichess.url || `https://lichess.org/@/${encodeURIComponent(lichess.username)}`,
+          [lichess.profile?.country ? '🌍 ' + lichess.profile.country : '', 'Games: ' + (lichess.count?.all ?? 0)]
+        ));
+      }
+
+      if (cf && cf.status === 'OK' && Array.isArray(cf.result) && cf.result[0]) {
+        const c = cf.result[0];
+        const fullName = [c.firstName, c.lastName].filter(Boolean).join(' ') || c.handle;
+        cards.push(buildProfileCard(
+          'Codeforces', fullName, c.handle, '', c.avatar,
+          `https://codeforces.com/profile/${encodeURIComponent(c.handle)}`,
+          [c.country || '', c.rank ? 'Rank: ' + c.rank : '', c.rating ? 'Rating: ' + c.rating : '']
+        ));
+      }
+
+      if (scratch && scratch.username) {
+        cards.push(buildProfileCard(
+          'Scratch', scratch.username, '', scratch.profile?.bio || 'Scratch community user',
+          scratch.profile?.images?.['90x90'], `https://scratch.mit.edu/users/${encodeURIComponent(scratch.username)}/`,
+          [scratch.profile?.country ? '🌍 ' + scratch.profile.country : '']
+        ));
+      }
+
+      if (wiki && wiki.query && Array.isArray(wiki.query.users) && wiki.query.users[0] && wiki.query.users[0].userid) {
+        const w = wiki.query.users[0];
+        cards.push(buildProfileCard(
+          'Wikipedia', w.name, '', 'Wikipedia registered contributor', '',
+          `https://en.wikipedia.org/wiki/User:${encodeURIComponent(w.name)}`,
+          ['Edits: ' + (w.editcount ?? 0)],
+          w.registration ? 'Since ' + new Date(w.registration).getFullYear() : ''
+        ));
+      }
+
+      return cards;
     }
 
-    // 1. LIVE USERNAME SCANNER
     async function searchUsername(prefill) {
       const raw = (prefill || document.getElementById('usernameInput').value).trim().replace(/^@/, '');
       if (!raw) return alert('Kripya username dalein.');
@@ -365,162 +461,31 @@
       updateUrlState('username', raw);
 
       const resBox = document.getElementById('resultsArea');
-      renderStatus(`<span class="loader"></span> <b>${escapeHtml(raw)}</b> ke liye public APIs scan ho rahi hain...`, false);
+      renderStatus(`<span class="loader"></span> <b>${escapeHtml(raw)}</b> ko 13 live platforms par scan kiya ja raha hai...`, false);
       resBox.innerHTML = '';
 
+      const cards = await runLiveUsernameScan(raw);
       const u = encodeURIComponent(raw);
-      const bskyActor = raw.includes('.') ? raw : `${raw}.bsky.social`;
 
-      const checks = await Promise.allSettled([
-        fetch(`https://api.github.com/users/${u}`).then(r => r.ok ? r.json() : null),
-        fetch(`https://www.reddit.com/user/${u}/about.json`).then(r => r.ok ? r.json() : null),
-        fetch(`https://dev.to/api/users/by_username?url=${u}`).then(r => r.ok ? r.json() : null),
-        fetch(`https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=${encodeURIComponent(bskyActor)}`).then(r => r.ok ? r.json() : null),
-        fetch(`https://api.chess.com/pub/player/${u.toLowerCase()}`).then(r => r.ok ? r.json() : null)
-      ]);
+      renderStatus(`✅ Auto-Scan Complete: <b>${cards.length}</b> live profiles screen par mili`);
 
-      let liveCards = '';
-      let foundCount = 0;
-
-      const gh = checks[0].status === 'fulfilled' ? checks[0].value : null;
-      if (gh && gh.login) {
-        foundCount++;
-        const joined = gh.created_at ? new Date(gh.created_at).getFullYear() : 'N/A';
-        liveCards += `
-          <div class="card">
-            <div class="card-header">
-              <span class="badge live">● GitHub Found</span>
-              <span style="font-size:0.75rem;color:var(--muted);">Joined ${joined}</span>
-            </div>
-            <div class="profile-row">
-              <img src="${gh.avatar_url}" alt="GitHub" />
-              <div>
-                <h3>${escapeHtml(gh.name || gh.login)} (@${escapeHtml(gh.login)})</h3>
-                <p>${escapeHtml(gh.bio || 'No public bio')}</p>
-                <div class="meta-tags">
-                  ${gh.location ? `<span class="meta-tag">📍 ${escapeHtml(gh.location)}</span>` : ''}
-                  <span class="meta-tag">Repos: ${gh.public_repos}</span>
-                  <span class="meta-tag">Followers: ${gh.followers}</span>
-                </div>
-                <a class="ext-link" style="margin-top:10px;" href="${gh.html_url}" target="_blank" rel="noopener">GitHub Profile Kholein ↗</a>
-              </div>
-            </div>
-          </div>`;
-      }
-
-      const rd = checks[1].status === 'fulfilled' && checks[1].value ? checks[1].value.data : null;
-      if (rd && rd.name && !rd.is_suspended) {
-        foundCount++;
-        const icon = (rd.icon_img || rd.snoovatar_img || 'https://www.redditstatic.com/avatars/defaults/v2/avatar_default_1.png').split('?')[0];
-        const year = rd.created_utc ? new Date(rd.created_utc * 1000).getFullYear() : 'N/A';
-        liveCards += `
-          <div class="card">
-            <div class="card-header">
-              <span class="badge live">● Reddit Found</span>
-              <span style="font-size:0.75rem;color:var(--muted);">Since ${year}</span>
-            </div>
-            <div class="profile-row">
-              <img src="${icon}" alt="Reddit" />
-              <div>
-                <h3>u/${escapeHtml(rd.name)}</h3>
-                <p>${escapeHtml(rd.subreddit?.public_description || 'Reddit public user profile')}</p>
-                <div class="meta-tags">
-                  <span class="meta-tag">Karma: ${rd.total_karma ?? 0}</span>
-                </div>
-                <a class="ext-link" style="margin-top:10px;" href="https://www.reddit.com/user/${encodeURIComponent(rd.name)}" target="_blank" rel="noopener">Reddit Profile Kholein ↗</a>
-              </div>
-            </div>
-          </div>`;
-      }
-
-      const dev = checks[2].status === 'fulfilled' ? checks[2].value : null;
-      if (dev && dev.username) {
-        foundCount++;
-        liveCards += `
-          <div class="card">
-            <div class="card-header">
-              <span class="badge live">● Dev.to Found</span>
-              <span style="font-size:0.75rem;color:var(--muted);">${escapeHtml(dev.joined_at || '')}</span>
-            </div>
-            <div class="profile-row">
-              <img src="${dev.profile_image}" alt="Dev.to" />
-              <div>
-                <h3>${escapeHtml(dev.name || dev.username)}</h3>
-                <p>${escapeHtml(dev.summary || 'No bio available')}</p>
-                ${dev.location ? `<div class="meta-tags"><span class="meta-tag">📍 ${escapeHtml(dev.location)}</span></div>` : ''}
-                <a class="ext-link" style="margin-top:10px;" href="https://dev.to/${encodeURIComponent(dev.username)}" target="_blank" rel="noopener">Dev.to Profile Kholein ↗</a>
-              </div>
-            </div>
-          </div>`;
-      }
-
-      const bsky = checks[3].status === 'fulfilled' ? checks[3].value : null;
-      if (bsky && bsky.handle) {
-        foundCount++;
-        liveCards += `
-          <div class="card">
-            <div class="card-header">
-              <span class="badge live">● Bluesky Found</span>
-            </div>
-            <div class="profile-row">
-              <img src="${bsky.avatar || 'https://bsky.app/static/apple-touch-icon.png'}" alt="Bluesky" />
-              <div>
-                <h3>${escapeHtml(bsky.displayName || bsky.handle)}</h3>
-                <p>${escapeHtml(bsky.description || 'Bluesky public profile')}</p>
-                <div class="meta-tags">
-                  <span class="meta-tag">Followers: ${bsky.followersCount ?? 0}</span>
-                  <span class="meta-tag">Posts: ${bsky.postsCount ?? 0}</span>
-                </div>
-                <a class="ext-link" style="margin-top:10px;" href="https://bsky.app/profile/${encodeURIComponent(bsky.handle)}" target="_blank" rel="noopener">Bluesky Profile Kholein ↗</a>
-              </div>
-            </div>
-          </div>`;
-      }
-
-      const chess = checks[4].status === 'fulfilled' ? checks[4].value : null;
-      if (chess && chess.username) {
-        foundCount++;
-        liveCards += `
-          <div class="card">
-            <div class="card-header">
-              <span class="badge live">● Chess.com Found</span>
-              <span style="font-size:0.75rem;color:var(--muted);">${escapeHtml(chess.status || '')}</span>
-            </div>
-            <div class="profile-row">
-              <img src="${chess.avatar || 'https://www.chess.com/bundles/web/images/user-image.svg'}" alt="Chess.com" />
-              <div>
-                <h3>${escapeHtml(chess.name || chess.username)}</h3>
-                <div class="meta-tags">
-                  <span class="meta-tag">Followers: ${chess.followers ?? 0}</span>
-                </div>
-                <a class="ext-link" style="margin-top:10px;" href="${chess.url}" target="_blank" rel="noopener">Chess.com Profile Kholein ↗</a>
-              </div>
-            </div>
-          </div>`;
-      }
-
-      renderStatus(`✅ Scan Complete: <b>${foundCount}</b> live API profiles mili + direct checks ready`);
-
-      resBox.innerHTML = liveCards + `
+      resBox.innerHTML = cards.join('') + `
         <div class="card">
-          <div class="card-header">
-            <span class="badge">Direct Social & Multi-Site Scan</span>
-          </div>
-          <h3>"${escapeHtml(raw)}" ke liye baaki platforms check karein</h3>
+          <div class="card-header"><span class="badge">Login-Locked Social Apps</span></div>
+          <h3>"${escapeHtml(raw)}" ke liye direct links</h3>
+          <p>Instagram, Facebook aur X browser bots ko block karte hain, inhe direct tap karke dekhein:</p>
           <div class="links-grid">
             <a class="ext-link" href="https://www.instagram.com/${u}/" target="_blank" rel="noopener">Instagram ↗</a>
             <a class="ext-link" href="https://x.com/${u}" target="_blank" rel="noopener">X (Twitter) ↗</a>
             <a class="ext-link" href="https://www.facebook.com/${u}" target="_blank" rel="noopener">Facebook ↗</a>
             <a class="ext-link" href="https://t.me/${u}" target="_blank" rel="noopener">Telegram ↗</a>
             <a class="ext-link" href="https://www.youtube.com/@${u}" target="_blank" rel="noopener">YouTube ↗</a>
-            <a class="ext-link" href="https://in.pinterest.com/${u}/" target="_blank" rel="noopener">Pinterest ↗</a>
             <a class="ext-link" href="https://whatsmyname.app/" target="_blank" rel="noopener">WhatsMyName (500+ Sites) ↗</a>
-            <a class="ext-link" href="https://www.google.com/search?q=%22${u}%22" target="_blank" rel="noopener">Google Exact Match ↗</a>
           </div>
         </div>`;
     }
 
-    // 2. EMAIL LOOKUP
+    // 2. AUTO-SCANNER FOR EMAIL (Registered Sites/Breaches + Gravatar JSONP + GitHub Email + Auto-Username Pivot)
     function md5(str) {
       function cmn(q, a, b, x, s, t) { a = (((a + q) + (x + t)) << s) | (((a + q) + (x + t)) >>> (32 - s)); return (a + b) | 0; }
       function ff(a, b, c, d, x, s, t) { return cmn((b & c) | ((~b) & d), a, b, x, s, t); }
@@ -584,6 +549,33 @@
       return out;
     }
 
+    function fetchGravatarJsonp(hash) {
+      return new Promise(resolve => {
+        const cbName = 'gravCb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          delete window[cbName];
+          script.remove();
+          resolve(null);
+        }, 5000);
+
+        window[cbName] = data => {
+          clearTimeout(timer);
+          delete window[cbName];
+          script.remove();
+          resolve(data && data.entry && data.entry[0] ? data.entry[0] : null);
+        };
+        script.onerror = () => {
+          clearTimeout(timer);
+          delete window[cbName];
+          script.remove();
+          resolve(null);
+        };
+        script.src = `https://en.gravatar.com/${hash}.json?callback=${cbName}`;
+        document.body.appendChild(script);
+      });
+    }
+
     async function searchEmail(prefill) {
       const email = (prefill || document.getElementById('emailInput').value).trim().toLowerCase();
       if (!email || !email.includes('@')) return alert('Sahi email address dalein.');
@@ -591,77 +583,140 @@
       updateUrlState('email', email);
 
       const resBox = document.getElementById('resultsArea');
-      renderStatus(`<span class="loader"></span> <b>${escapeHtml(email)}</b> ke records check ho rahe hain...`, false);
+      renderStatus(`<span class="loader"></span> <b>${escapeHtml(email)}</b> ke registered websites, Gravatar aur profiles scan ho rahe hain...`, false);
+      resBox.innerHTML = '';
 
       const [prefix, domain] = email.split('@');
       const hash = md5(email);
-      const gravatarUrl = `https://www.gravatar.com/avatar/${hash}?s=200&d=404`;
       const q = encodeURIComponent(`"${email}"`);
 
-      let mxStatus = 'Checking...';
-      try {
-        const dns = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=MX`).then(r => r.json());
-        mxStatus = (dns.Answer && dns.Answer.length > 0)
-          ? `Active Mail Server (${dns.Answer[0].data.split(' ').pop()})`
-          : 'No MX Record Found';
-      } catch (e) {
-        mxStatus = 'Domain: ' + domain;
+      // Run all email checks + username auto-scan in parallel
+      const [breachData, gravProfile, ghEmailSearch, dnsData, usernameCards] = await Promise.all([
+        fetchJsonTimeout(`https://api.xposedornot.com/v1/check-email/${encodeURIComponent(email)}`),
+        fetchGravatarJsonp(hash),
+        fetchJsonTimeout(`https://api.github.com/search/users?q=${encodeURIComponent(email)}+in:email`),
+        fetchJsonTimeout(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=MX`),
+        runLiveUsernameScan(prefix)
+      ]);
+
+      let html = '';
+      let hits = 0;
+
+      // 1. Gravatar Full Profile
+      if (gravProfile) {
+        hits++;
+        const linkedAccts = (gravProfile.accounts || []).map(a => a.shortname || a.domain);
+        html += buildProfileCard(
+          'Gravatar Profile',
+          gravProfile.displayName || gravProfile.preferredUsername || email,
+          gravProfile.preferredUsername ? '@' + gravProfile.preferredUsername : '',
+          gravProfile.aboutMe || 'Public Gravatar identity linked to this email',
+          gravProfile.thumbnailUrl,
+          gravProfile.profileUrl || `https://gravatar.com/${hash}`,
+          [gravProfile.currentLocation ? '📍 ' + gravProfile.currentLocation : '', ...linkedAccts]
+        );
       }
 
-      renderStatus(`✅ Email OSINT Results Ready for <b>${escapeHtml(email)}</b>`);
+      // 2. GitHub Email Match
+      if (ghEmailSearch && Array.isArray(ghEmailSearch.items) && ghEmailSearch.items[0]) {
+        hits++;
+        const u = ghEmailSearch.items[0];
+        html += buildProfileCard(
+          'GitHub (Email Match)', u.login, '', 'Public GitHub account matched via email',
+          u.avatar_url, u.html_url
+        );
+      }
 
-      resBox.innerHTML = `
-        <div class="card" id="gravCard">
-          <div class="card-header"><span class="badge">Gravatar & Domain Status</span></div>
-          <h3>${escapeHtml(email)}</h3>
-          <p>Mail Server: <b>${escapeHtml(mxStatus)}</b></p>
-          <p id="gravText" style="margin-top:4px;">Gravatar avatar scan ho raha hai...</p>
-        </div>
+      // 3. Registered / Exposed Sites List (XposedOrNot)
+      let sitesList = [];
+      if (breachData && Array.isArray(breachData.breaches)) {
+        sitesList = breachData.breaches.flat().filter(Boolean);
+      }
+      if (sitesList.length > 0) {
+        hits += sitesList.length;
+        const tags = sitesList.map(s => `<span class="breach-tag">${escapeHtml(s)}</span>`).join('');
+        html += `
+          <div class="card">
+            <div class="card-header">
+              <span class="badge alert">● ${sitesList.length} Websites / Records Found</span>
+            </div>
+            <h3>Is email se jude public records</h3>
+            <p>Public data leak databases ke mutabik yeh email in websites/apps par use ho chuki hai:</p>
+            <div class="meta-tags" style="margin-top:10px;">${tags}</div>
+          </div>`;
+      } else {
+        const mxOk = dnsData && Array.isArray(dnsData.Answer) && dnsData.Answer.length > 0;
+        html += `
+          <div class="card">
+            <div class="card-header">
+              <span class="badge ${mxOk ? 'live' : ''}">${mxOk ? '● Active Mail Server' : 'Email Status'}</span>
+            </div>
+            <h3>${escapeHtml(email)}</h3>
+            <p>Public breach databases mein is email ka koi record nahi mila. Mail domain: <b>${escapeHtml(domain)}</b></p>
+          </div>`;
+      }
 
+      // 4. Auto-Scanned Username Profiles from Email Prefix
+      if (usernameCards.length > 0) {
+        hits += usernameCards.length;
+        html += usernameCards.join('');
+      }
+
+      renderStatus(`✅ Email Scan Complete: <b>${hits}</b> matching sites/profiles mili`);
+
+      resBox.innerHTML = html + `
         <div class="card">
-          <div class="card-header"><span class="badge live">Username Pivot</span></div>
-          <h3>Username "${escapeHtml(prefix)}" ko social apps par scan karein</h3>
-          <button class="btn-inline" onclick="switchTab('username'); searchUsername('${prefix.replace(/'/g, '')}')">
-            "${escapeHtml(prefix)}" ko Username Tab mein Auto-Scan Karein →
-          </button>
-        </div>
-
-        <div class="card">
-          <div class="card-header"><span class="badge">Deep Email OSINT Tools</span></div>
-          <h3>Google Account, Breach & Web Mentions</h3>
+          <div class="card-header"><span class="badge">Deep Google & External Lookup</span></div>
+          <h3>Google Account & Web Mentions</h3>
           <div class="links-grid">
             <a class="ext-link" href="https://epieos.com/" target="_blank" rel="noopener">Epieos (Google Lookup) ↗</a>
-            <a class="ext-link" href="https://haveibeenpwned.com/" target="_blank" rel="noopener">Have I Been Pwned ↗</a>
             <a class="ext-link" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Google Exact Email ↗</a>
             <a class="ext-link" href="https://www.google.com/search?q=${q}+site:linkedin.com+OR+site:facebook.com+OR+site:instagram.com" target="_blank" rel="noopener">Social Mentions ↗</a>
             <a class="ext-link" href="https://www.google.com/search?q=${q}+filetype:pdf+OR+filetype:xlsx+OR+filetype:txt" target="_blank" rel="noopener">Public Docs / Lists ↗</a>
-            <a class="ext-link" href="https://gravatar.com/${hash}" target="_blank" rel="noopener">Gravatar Profile ↗</a>
           </div>
         </div>`;
-
-      const img = new Image();
-      img.onload = () => {
-        document.getElementById('gravCard').innerHTML = `
-          <div class="card-header"><span class="badge live">● Gravatar Profile Found</span></div>
-          <div class="profile-row">
-            <img src="${gravatarUrl}" alt="Gravatar" />
-            <div>
-              <h3>${escapeHtml(email)}</h3>
-              <p>Mail Server: <b>${escapeHtml(mxStatus)}</b></p>
-              <p>Is email par public Gravatar profile photo linked hai.</p>
-              <a class="ext-link" style="margin-top:8px;" href="https://gravatar.com/${hash}" target="_blank" rel="noopener">Gravatar Profile Kholein ↗</a>
-            </div>
-          </div>`;
-      };
-      img.onerror = () => {
-        const gt = document.getElementById('gravText');
-        if (gt) gt.textContent = 'Gravatar Avatar: Koi public Gravatar image set nahi hai.';
-      };
-      img.src = gravatarUrl;
     }
 
-    // 3. PHONE NUMBER LOOKUP
-    function searchPhone(prefill) {
+    // 3. PHONE NUMBER AUTO-ANALYZER
+    function detectIndianSeries(last10) {
+      const p2 = last10.slice(0, 2);
+      const map = {
+        '98': 'Airtel / Vi / BSNL Series',
+        '99': 'Airtel / Vi / Jio Series',
+        '97': 'Airtel / Vi / Jio Series',
+        '96': 'Airtel / Vi / Jio Series',
+        '95': 'Airtel / Vi / Jio Series',
+        '94': 'BSNL Mobile Series',
+        '93': 'Reliance / Jio Series',
+        '91': 'BSNL / MTNL / Jio Series',
+        '90': 'Airtel / Vi / Jio Series',
+        '89': 'Jio / Airtel / Vi Series',
+        '88': 'Jio / Airtel / Vi Series',
+        '87': 'Jio / Airtel / Vi Series',
+        '86': 'Jio / Airtel / Vi Series',
+        '85': 'Jio / Airtel / Vi Series',
+        '84': 'Jio / Airtel / Vi Series',
+        '83': 'Jio / Airtel / Vi Series',
+        '82': 'Jio / Airtel / Vi Series',
+        '81': 'Jio / Airtel / Vi Series',
+        '80': 'Jio / Airtel / BSNL Series',
+        '79': 'Jio / Airtel / Vi Series',
+        '78': 'Jio / Airtel / Vi Series',
+        '77': 'Jio / Airtel / Vi Series',
+        '76': 'Jio / Airtel / Vi Series',
+        '75': 'Jio / Airtel / Vi Series',
+        '74': 'Jio / Airtel / Vi Series',
+        '73': 'Jio / Airtel / Vi Series',
+        '72': 'Jio / Airtel / Vi Series',
+        '70': 'Reliance Jio / Airtel Series',
+        '63': 'Reliance Jio Series',
+        '62': 'Reliance Jio Series',
+        '60': 'Reliance Jio Series'
+      };
+      return map[p2] || 'Indian Mobile Series';
+    }
+
+    async function searchPhone(prefill) {
       const rawInput = (prefill || document.getElementById('phoneInput').value).trim();
       const digits = rawInput.replace(/\D/g, '');
       if (digits.length < 10) return alert('Kam se kam 10 digit ka mobile number dalein.');
@@ -673,7 +728,15 @@
       const isIndia = fullNum.startsWith('91') && /^[6-9]/.test(last10);
       const q = encodeURIComponent(`"${last10}" OR "+${fullNum}" OR "0${last10}"`);
 
-      renderStatus(`✅ Number Lookup Ready: <b>+${fullNum}</b>`);
+      renderStatus(`<span class="loader"></span> <b>+${fullNum}</b> ke public records scan ho rahe hain...`, false);
+
+      const ddg = await fetchJsonTimeout(`https://api.duckduckgo.com/?q=${encodeURIComponent(last10)}&format=json&no_html=1`);
+      let publicNote = '';
+      if (ddg && (ddg.Heading || ddg.AbstractText)) {
+        publicNote = `<p style="color:var(--green);margin-top:6px;"><b>Public Record:</b> ${escapeHtml(ddg.Heading)} — ${escapeHtml(ddg.AbstractText)}</p>`;
+      }
+
+      renderStatus(`✅ Number Auto-Analysis Ready: <b>+${fullNum}</b>`);
 
       document.getElementById('resultsArea').innerHTML = `
         <div class="card">
@@ -681,7 +744,9 @@
             <span class="badge live">${isIndia ? 'Indian Mobile (+91)' : 'International Number'}</span>
           </div>
           <h3>+${fullNum}</h3>
-          <p>Search Variations: <b>${last10}</b> • <b>0${last10}</b> • <b>+${fullNum}</b></p>
+          ${isIndia ? `<p>Original Series: <b>${detectIndianSeries(last10)}</b> (MNP porting se operator badal sakta hai)</p>` : ''}
+          <p>Formats: <b>${last10}</b> • <b>0${last10}</b> • <b>+${fullNum}</b></p>
+          ${publicNote}
           <div class="links-grid">
             <a class="ext-link" href="https://wa.me/${fullNum}" target="_blank" rel="noopener">WhatsApp Profile Check ↗</a>
             <a class="ext-link" href="https://t.me/+${fullNum}" target="_blank" rel="noopener">Telegram Profile Check ↗</a>
@@ -689,7 +754,6 @@
             <a class="ext-link" href="https://sync.me/" target="_blank" rel="noopener">Sync.ME Lookup ↗</a>
             <a class="ext-link" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Google Web Mentions ↗</a>
             <a class="ext-link" href="https://www.google.com/search?q=${q}+site:facebook.com+OR+site:instagram.com+OR+site:justdial.com" target="_blank" rel="noopener">Social & Business Sites ↗</a>
-            <a class="ext-link" href="https://www.google.com/search?q=${q}+filetype:pdf+OR+filetype:xlsx" target="_blank" rel="noopener">Public PDF / Excel Lists ↗</a>
           </div>
         </div>`;
     }
@@ -753,7 +817,48 @@
       });
     }
 
-    // URL Parameter Auto-Load
+    // 5. OSINT FRAMEWORK DIRECTORY
+    async function loadOsintFramework() {
+      const container = document.getElementById('osintTreeContainer');
+      if (osintDataCache) return;
+      container.innerHTML = `<p style="font-size:0.84rem;color:var(--muted);padding:8px 0;"><span class="loader"></span> OSINT Framework load ho raha hai...</p>`;
+      const data = await fetchJsonTimeout('https://raw.githubusercontent.com/lockfale/OSINT-Framework/master/public/arf.json', {}, 8000);
+      if (data) {
+        osintDataCache = data;
+        renderOsintTree('');
+      } else {
+        container.innerHTML = `<a class="ext-link" href="https://osintframework.com/" target="_blank" rel="noopener">OSINTFramework.com Kholein ↗</a>`;
+      }
+    }
+
+    function filterOsintTree() {
+      const q = document.getElementById('osintSearchInput').value.trim().toLowerCase();
+      if (osintDataCache) renderOsintTree(q);
+    }
+
+    function renderOsintTree(query) {
+      const container = document.getElementById('osintTreeContainer');
+      if (!osintDataCache || !osintDataCache.children) return;
+      const html = osintDataCache.children.map(child => buildOsintNode(child, query)).join('');
+      container.innerHTML = html || `<p style="font-size:0.84rem;color:var(--muted);padding:10px 0;">"${escapeHtml(query)}" ke liye koi tool nahi mila.</p>`;
+    }
+
+    function buildOsintNode(node, query) {
+      const name = node.name || 'Unnamed';
+      const nameMatches = query && name.toLowerCase().includes(query);
+      if (node.type === 'url' && node.url) {
+        return (!query || nameMatches)
+          ? `<a class="osint-item" href="${escapeHtml(node.url)}" target="_blank" rel="noopener">${escapeHtml(name)} <span>↗</span></a>`
+          : '';
+      }
+      if (node.children && Array.isArray(node.children)) {
+        const childrenHtml = node.children.map(c => buildOsintNode(c, nameMatches ? '' : query)).join('');
+        if (!childrenHtml && query && !nameMatches) return '';
+        return `<details class="osint-folder" ${query ? 'open' : ''}><summary>${escapeHtml(name)}</summary><div class="osint-children">${childrenHtml}</div></details>`;
+      }
+      return '';
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       const q = params.get('q');
