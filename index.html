@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OSINT Finder — Free Public Profile Lookup</title>
+  <title>OSINT Finder — Public Profile & Framework Portal</title>
   <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
   <style>
     :root {
@@ -19,35 +19,35 @@
       --amber: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; min-height: 100vh; }
-    .container { max-width: 700px; margin: 0 auto; }
+    body { background: var(--bg); color: var(--text); padding: 14px; min-height: 100vh; }
+    .container { max-width: 720px; margin: 0 auto; }
 
     /* Top Navbar */
     .topbar {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 0 18px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+      padding: 6px 0 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.15rem; color: var(--text); }
+    .brand { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 1.15rem; color: var(--text); }
     .brand span { color: var(--accent); }
     .pill-free {
       font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 99px;
       background: rgba(34, 197, 94, 0.14); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.3);
     }
 
-    .hero { text-align: center; margin-bottom: 18px; }
-    .hero h1 { font-size: 1.45rem; font-weight: 800; margin-bottom: 6px; }
-    .hero p { color: var(--muted); font-size: 0.88rem; }
+    .hero { text-align: center; margin-bottom: 16px; }
+    .hero h1 { font-size: 1.38rem; font-weight: 800; margin-bottom: 5px; }
+    .hero p { color: var(--muted); font-size: 0.85rem; }
 
-    /* Tabs */
+    /* 5 Tabs Mobile Grid */
     .tabs {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-      background: var(--surface); padding: 6px; border-radius: 12px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+      background: var(--surface); padding: 5px; border-radius: 12px;
       border: 1px solid var(--border); margin-bottom: 14px;
     }
     .tab-btn {
       background: transparent; border: none; color: var(--muted);
-      padding: 10px 4px; border-radius: 8px; font-size: 0.84rem; font-weight: 700;
-      cursor: pointer; transition: 0.2s;
+      padding: 9px 2px; border-radius: 8px; font-size: 0.74rem; font-weight: 700;
+      cursor: pointer; transition: 0.2s; white-space: nowrap;
     }
     .tab-btn.active { background: var(--accent); color: #090d16; }
 
@@ -60,25 +60,25 @@
     .panel.active { display: block; }
     .input-row { display: flex; flex-direction: column; gap: 10px; }
     input[type="text"], input[type="email"], input[type="tel"], input[type="file"] {
-      width: 100%; padding: 13px 14px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-size: 0.95rem; outline: none;
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 0.94rem; outline: none;
     }
     input:focus { border-color: var(--accent); }
     .btn-primary {
-      background: var(--accent); color: #090d16; border: none; padding: 13px;
-      border-radius: 10px; font-weight: 800; font-size: 0.95rem; cursor: pointer;
+      background: var(--accent); color: #090d16; border: none; padding: 12px;
+      border-radius: 10px; font-weight: 800; font-size: 0.94rem; cursor: pointer;
     }
     .btn-primary:active { background: var(--accent-dark); }
 
     /* Status & Share Bar */
     .status-bar {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-      margin-top: 16px; padding: 10px 14px; border-radius: 10px;
+      margin-top: 14px; padding: 10px 14px; border-radius: 10px;
       background: var(--surface); border: 1px solid var(--border); font-size: 0.82rem;
     }
     .share-btn {
       background: var(--surface-2); color: var(--accent); border: 1px solid var(--border);
-      padding: 5px 10px; border-radius: 7px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      padding: 5px 10px; border-radius: 7px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
     }
 
     /* Result Cards */
@@ -93,18 +93,17 @@
       background: rgba(56, 189, 248, 0.14); color: var(--accent);
     }
     .badge.live { background: rgba(34, 197, 94, 0.15); color: var(--green); }
-    .badge.warn { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
 
     .profile-row { display: flex; gap: 12px; align-items: flex-start; }
     .profile-row img {
-      width: 56px; height: 56px; border-radius: 50%; object-fit: cover;
+      width: 54px; height: 54px; border-radius: 50%; object-fit: cover;
       border: 2px solid var(--accent); flex-shrink: 0; background: var(--bg);
     }
-    .card h3 { font-size: 1rem; margin-bottom: 3px; word-break: break-word; }
-    .card p { font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
+    .card h3 { font-size: 0.98rem; margin-bottom: 3px; word-break: break-word; }
+    .card p { font-size: 0.83rem; color: var(--muted); line-height: 1.45; }
     .meta-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .meta-tag {
-      font-size: 0.75rem; background: var(--bg); border: 1px solid var(--border);
+      font-size: 0.74rem; background: var(--bg); border: 1px solid var(--border);
       padding: 3px 8px; border-radius: 6px; color: var(--text);
     }
 
@@ -112,14 +111,48 @@
     .ext-link {
       display: block; text-align: center; text-decoration: none; background: var(--surface-2);
       color: var(--text); border: 1px solid var(--border); padding: 10px 8px;
-      border-radius: 9px; font-size: 0.82rem; font-weight: 600; transition: 0.15s;
+      border-radius: 9px; font-size: 0.81rem; font-weight: 600; transition: 0.15s;
     }
     .ext-link:hover { border-color: var(--accent); color: var(--accent); }
     .btn-inline {
       margin-top: 10px; width: 100%; background: var(--surface-2); color: var(--accent);
       border: 1px solid var(--accent); padding: 9px; border-radius: 8px;
-      font-size: 0.83rem; font-weight: 700; cursor: pointer;
+      font-size: 0.82rem; font-weight: 700; cursor: pointer;
     }
+
+    /* OSINT Framework Tree Styles */
+    .osint-legend {
+      font-size: 0.74rem; color: var(--muted); margin-top: 8px; line-height: 1.4;
+    }
+    .osint-tree { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+    details.osint-folder {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+      padding: 8px 10px;
+    }
+    details.osint-folder[open] { border-color: rgba(56, 189, 248, 0.45); }
+    details.osint-folder > summary {
+      cursor: pointer; font-weight: 700; font-size: 0.86rem; color: var(--text);
+      list-style: none; display: flex; align-items: center; gap: 6px;
+    }
+    details.osint-folder > summary::-webkit-details-marker { display: none; }
+    details.osint-folder > summary::before {
+      content: "📁"; font-size: 0.85rem;
+    }
+    details.osint-folder[open] > summary::before {
+      content: "📂";
+    }
+    .osint-children {
+      margin-top: 8px; padding-left: 10px; border-left: 1px dashed var(--border);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .osint-item {
+      display: flex; justify-content: space-between; align-items: center;
+      text-decoration: none; background: var(--surface-2); color: var(--accent);
+      padding: 8px 10px; border-radius: 7px; font-size: 0.82rem; font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .osint-item:hover { border-color: var(--accent); }
+    .osint-item span { color: var(--muted); font-size: 0.75rem; }
 
     .preview-img { max-width: 100%; max-height: 220px; border-radius: 10px; margin-top: 10px; display: none; }
     .loader {
@@ -129,19 +162,19 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    footer { text-align: center; color: var(--muted); font-size: 0.75rem; margin-top: 26px; padding-bottom: 18px; }
+    footer { text-align: center; color: var(--muted); font-size: 0.74rem; margin-top: 26px; padding-bottom: 18px; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="topbar">
       <div class="brand">OSINT<span>Finder</span></div>
-      <span class="pill-free">100% Free • Public Data</span>
+      <span class="pill-free">Free • Public Data</span>
     </div>
 
     <div class="hero">
-      <h1>Public Profile & Footprint Lookup</h1>
-      <p>Username, Email, Number ya Photo se publicly available records scan karein</p>
+      <h1>Public Profile & OSINT Directory</h1>
+      <p>Username, Email, Number, Photo aur OSINT Framework tools ek hi jagah</p>
     </div>
 
     <div class="tabs">
@@ -149,10 +182,11 @@
       <button class="tab-btn" id="tab-email" onclick="switchTab('email')">Email</button>
       <button class="tab-btn" id="tab-phone" onclick="switchTab('phone')">Number</button>
       <button class="tab-btn" id="tab-photo" onclick="switchTab('photo')">Photo</button>
+      <button class="tab-btn" id="tab-osint" onclick="switchTab('osint')">OSINT Tree</button>
     </div>
 
     <div class="search-box">
-      <!-- USERNAME -->
+      <!-- 1. USERNAME -->
       <div id="panel-username" class="panel active">
         <div class="input-row">
           <input type="text" id="usernameInput" placeholder="Username dalein (jaise: octocat)" onkeydown="if(event.key==='Enter') searchUsername()" />
@@ -160,7 +194,7 @@
         </div>
       </div>
 
-      <!-- EMAIL -->
+      <!-- 2. EMAIL -->
       <div id="panel-email" class="panel">
         <div class="input-row">
           <input type="email" id="emailInput" placeholder="Email dalein (jaise: name@gmail.com)" onkeydown="if(event.key==='Enter') searchEmail()" />
@@ -168,7 +202,7 @@
         </div>
       </div>
 
-      <!-- PHONE -->
+      <!-- 3. PHONE -->
       <div id="panel-phone" class="panel">
         <div class="input-row">
           <input type="tel" id="phoneInput" placeholder="Mobile number dalein (jaise: 9876543210)" onkeydown="if(event.key==='Enter') searchPhone()" />
@@ -176,11 +210,24 @@
         </div>
       </div>
 
-      <!-- PHOTO -->
+      <!-- 4. PHOTO -->
       <div id="panel-photo" class="panel">
         <div class="input-row">
           <input type="file" id="photoInput" accept="image/*" onchange="analyzePhoto()" />
           <img id="photoPreview" class="preview-img" alt="Uploaded preview" />
+        </div>
+      </div>
+
+      <!-- 5. OSINT FRAMEWORK TREE -->
+      <div id="panel-osint" class="panel">
+        <div class="input-row">
+          <input type="text" id="osintSearchInput" placeholder="OSINT Framework mein tool search karein (jaise: instagram, email, face)..." oninput="filterOsintTree()" />
+        </div>
+        <div class="osint-legend">
+          <b>Tags:</b> (T) Tool • (D) Google Dork • (R) Registration zaroori • (M) URL mein khud naam dalein
+        </div>
+        <div id="osintTreeContainer" class="osint-tree">
+          <p style="font-size:0.84rem;color:var(--muted);padding:8px 0;">OSINT Framework load ho raha hai...</p>
         </div>
       </div>
     </div>
@@ -195,6 +242,15 @@
 
   <script>
     let currentShareUrl = window.location.origin + window.location.pathname;
+    let osintDataCache = null;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
     function switchTab(type) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -203,6 +259,12 @@
       const panel = document.getElementById('panel-' + type);
       if (btn) btn.classList.add('active');
       if (panel) panel.classList.add('active');
+
+      if (type === 'osint') {
+        document.getElementById('statusArea').innerHTML = '';
+        document.getElementById('resultsArea').innerHTML = '';
+        loadOsintFramework();
+      }
     }
 
     function updateUrlState(type, query) {
@@ -229,7 +291,73 @@
       });
     }
 
-    // 1. LIVE USERNAME SCANNER (5 Free Public APIs + Direct Checks)
+    // 0. OSINT FRAMEWORK LOADER & SEARCHABLE TREE
+    async function loadOsintFramework() {
+      const container = document.getElementById('osintTreeContainer');
+      if (osintDataCache) return;
+
+      container.innerHTML = `<p style="font-size:0.84rem;color:var(--muted);padding:8px 0;"><span class="loader"></span> OSINT Framework directory load ho rahi hai...</p>`;
+      try {
+        const res = await fetch('https://raw.githubusercontent.com/lockfale/OSINT-Framework/master/public/arf.json');
+        if (!res.ok) throw new Error('Network error');
+        osintDataCache = await res.json();
+        renderOsintTree('');
+      } catch (e) {
+        container.innerHTML = `
+          <div class="card">
+            <p>Directory load karne mein network dikkat aayi. Aap seedha official site khol sakte hain:</p>
+            <a class="ext-link" style="margin-top:10px;" href="https://osintframework.com/" target="_blank" rel="noopener">OSINTFramework.com Kholein ↗</a>
+          </div>`;
+      }
+    }
+
+    function filterOsintTree() {
+      const q = document.getElementById('osintSearchInput').value.trim().toLowerCase();
+      if (osintDataCache) renderOsintTree(q);
+    }
+
+    function renderOsintTree(query) {
+      const container = document.getElementById('osintTreeContainer');
+      if (!osintDataCache || !osintDataCache.children) return;
+
+      const html = osintDataCache.children
+        .map(child => buildOsintNode(child, query))
+        .join('');
+
+      container.innerHTML = html || `<p style="font-size:0.84rem;color:var(--muted);padding:10px 0;">"${escapeHtml(query)}" ke liye koi tool nahi mila.</p>`;
+    }
+
+    function buildOsintNode(node, query) {
+      const name = node.name || 'Unnamed';
+      const nameMatches = query && name.toLowerCase().includes(query);
+
+      if (node.type === 'url' && node.url) {
+        if (!query || nameMatches) {
+          return `<a class="osint-item" href="${escapeHtml(node.url)}" target="_blank" rel="noopener">${escapeHtml(name)} <span>↗</span></a>`;
+        }
+        return '';
+      }
+
+      if (node.children && Array.isArray(node.children)) {
+        const childQuery = nameMatches ? '' : query;
+        const childrenHtml = node.children
+          .map(c => buildOsintNode(c, childQuery))
+          .join('');
+
+        if (!childrenHtml && query && !nameMatches) return '';
+
+        const isOpen = query ? 'open' : '';
+        return `
+          <details class="osint-folder" ${isOpen}>
+            <summary>${escapeHtml(name)}</summary>
+            <div class="osint-children">${childrenHtml}</div>
+          </details>`;
+      }
+
+      return '';
+    }
+
+    // 1. LIVE USERNAME SCANNER
     async function searchUsername(prefill) {
       const raw = (prefill || document.getElementById('usernameInput').value).trim().replace(/^@/, '');
       if (!raw) return alert('Kripya username dalein.');
@@ -237,29 +365,23 @@
       updateUrlState('username', raw);
 
       const resBox = document.getElementById('resultsArea');
-      renderStatus(`<span class="loader"></span> <b>${raw}</b> ke liye public APIs scan ho rahi hain...`, false);
+      renderStatus(`<span class="loader"></span> <b>${escapeHtml(raw)}</b> ke liye public APIs scan ho rahi hain...`, false);
       resBox.innerHTML = '';
 
       const u = encodeURIComponent(raw);
       const bskyActor = raw.includes('.') ? raw : `${raw}.bsky.social`;
 
       const checks = await Promise.allSettled([
-        // GitHub
         fetch(`https://api.github.com/users/${u}`).then(r => r.ok ? r.json() : null),
-        // Reddit
         fetch(`https://www.reddit.com/user/${u}/about.json`).then(r => r.ok ? r.json() : null),
-        // Dev.to
         fetch(`https://dev.to/api/users/by_username?url=${u}`).then(r => r.ok ? r.json() : null),
-        // Bluesky
         fetch(`https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=${encodeURIComponent(bskyActor)}`).then(r => r.ok ? r.json() : null),
-        // Chess.com
         fetch(`https://api.chess.com/pub/player/${u.toLowerCase()}`).then(r => r.ok ? r.json() : null)
       ]);
 
       let liveCards = '';
       let foundCount = 0;
 
-      // GitHub Result
       const gh = checks[0].status === 'fulfilled' ? checks[0].value : null;
       if (gh && gh.login) {
         foundCount++;
@@ -273,20 +395,19 @@
             <div class="profile-row">
               <img src="${gh.avatar_url}" alt="GitHub" />
               <div>
-                <h3>${gh.name || gh.login} (@${gh.login})</h3>
-                <p>${gh.bio || 'No public bio'}</p>
+                <h3>${escapeHtml(gh.name || gh.login)} (@${escapeHtml(gh.login)})</h3>
+                <p>${escapeHtml(gh.bio || 'No public bio')}</p>
                 <div class="meta-tags">
-                  ${gh.location ? `<span class="meta-tag">📍 ${gh.location}</span>` : ''}
+                  ${gh.location ? `<span class="meta-tag">📍 ${escapeHtml(gh.location)}</span>` : ''}
                   <span class="meta-tag">Repos: ${gh.public_repos}</span>
                   <span class="meta-tag">Followers: ${gh.followers}</span>
                 </div>
-                <a class="ext-link" style="margin-top:10px;" href="${gh.html_url}" target="_blank">GitHub Profile Kholein ↗</a>
+                <a class="ext-link" style="margin-top:10px;" href="${gh.html_url}" target="_blank" rel="noopener">GitHub Profile Kholein ↗</a>
               </div>
             </div>
           </div>`;
       }
 
-      // Reddit Result
       const rd = checks[1].status === 'fulfilled' && checks[1].value ? checks[1].value.data : null;
       if (rd && rd.name && !rd.is_suspended) {
         foundCount++;
@@ -301,18 +422,17 @@
             <div class="profile-row">
               <img src="${icon}" alt="Reddit" />
               <div>
-                <h3>u/${rd.name}</h3>
-                <p>${rd.subreddit?.public_description || 'Reddit public user profile'}</p>
+                <h3>u/${escapeHtml(rd.name)}</h3>
+                <p>${escapeHtml(rd.subreddit?.public_description || 'Reddit public user profile')}</p>
                 <div class="meta-tags">
                   <span class="meta-tag">Karma: ${rd.total_karma ?? 0}</span>
                 </div>
-                <a class="ext-link" style="margin-top:10px;" href="https://www.reddit.com/user/${encodeURIComponent(rd.name)}" target="_blank">Reddit Profile Kholein ↗</a>
+                <a class="ext-link" style="margin-top:10px;" href="https://www.reddit.com/user/${encodeURIComponent(rd.name)}" target="_blank" rel="noopener">Reddit Profile Kholein ↗</a>
               </div>
             </div>
           </div>`;
       }
 
-      // Dev.to Result
       const dev = checks[2].status === 'fulfilled' ? checks[2].value : null;
       if (dev && dev.username) {
         foundCount++;
@@ -320,21 +440,20 @@
           <div class="card">
             <div class="card-header">
               <span class="badge live">● Dev.to Found</span>
-              <span style="font-size:0.75rem;color:var(--muted);">${dev.joined_at || ''}</span>
+              <span style="font-size:0.75rem;color:var(--muted);">${escapeHtml(dev.joined_at || '')}</span>
             </div>
             <div class="profile-row">
               <img src="${dev.profile_image}" alt="Dev.to" />
               <div>
-                <h3>${dev.name || dev.username}</h3>
-                <p>${dev.summary || 'No bio available'}</p>
-                ${dev.location ? `<div class="meta-tags"><span class="meta-tag">📍 ${dev.location}</span></div>` : ''}
-                <a class="ext-link" style="margin-top:10px;" href="https://dev.to/${encodeURIComponent(dev.username)}" target="_blank">Dev.to Profile Kholein ↗</a>
+                <h3>${escapeHtml(dev.name || dev.username)}</h3>
+                <p>${escapeHtml(dev.summary || 'No bio available')}</p>
+                ${dev.location ? `<div class="meta-tags"><span class="meta-tag">📍 ${escapeHtml(dev.location)}</span></div>` : ''}
+                <a class="ext-link" style="margin-top:10px;" href="https://dev.to/${encodeURIComponent(dev.username)}" target="_blank" rel="noopener">Dev.to Profile Kholein ↗</a>
               </div>
             </div>
           </div>`;
       }
 
-      // Bluesky Result
       const bsky = checks[3].status === 'fulfilled' ? checks[3].value : null;
       if (bsky && bsky.handle) {
         foundCount++;
@@ -346,19 +465,18 @@
             <div class="profile-row">
               <img src="${bsky.avatar || 'https://bsky.app/static/apple-touch-icon.png'}" alt="Bluesky" />
               <div>
-                <h3>${bsky.displayName || bsky.handle}</h3>
-                <p>${bsky.description || 'Bluesky public profile'}</p>
+                <h3>${escapeHtml(bsky.displayName || bsky.handle)}</h3>
+                <p>${escapeHtml(bsky.description || 'Bluesky public profile')}</p>
                 <div class="meta-tags">
                   <span class="meta-tag">Followers: ${bsky.followersCount ?? 0}</span>
                   <span class="meta-tag">Posts: ${bsky.postsCount ?? 0}</span>
                 </div>
-                <a class="ext-link" style="margin-top:10px;" href="https://bsky.app/profile/${encodeURIComponent(bsky.handle)}" target="_blank">Bluesky Profile Kholein ↗</a>
+                <a class="ext-link" style="margin-top:10px;" href="https://bsky.app/profile/${encodeURIComponent(bsky.handle)}" target="_blank" rel="noopener">Bluesky Profile Kholein ↗</a>
               </div>
             </div>
           </div>`;
       }
 
-      // Chess.com Result
       const chess = checks[4].status === 'fulfilled' ? checks[4].value : null;
       if (chess && chess.username) {
         foundCount++;
@@ -366,16 +484,16 @@
           <div class="card">
             <div class="card-header">
               <span class="badge live">● Chess.com Found</span>
-              <span style="font-size:0.75rem;color:var(--muted);">${chess.status || ''}</span>
+              <span style="font-size:0.75rem;color:var(--muted);">${escapeHtml(chess.status || '')}</span>
             </div>
             <div class="profile-row">
               <img src="${chess.avatar || 'https://www.chess.com/bundles/web/images/user-image.svg'}" alt="Chess.com" />
               <div>
-                <h3>${chess.name || chess.username}</h3>
+                <h3>${escapeHtml(chess.name || chess.username)}</h3>
                 <div class="meta-tags">
                   <span class="meta-tag">Followers: ${chess.followers ?? 0}</span>
                 </div>
-                <a class="ext-link" style="margin-top:10px;" href="${chess.url}" target="_blank">Chess.com Profile Kholein ↗</a>
+                <a class="ext-link" style="margin-top:10px;" href="${chess.url}" target="_blank" rel="noopener">Chess.com Profile Kholein ↗</a>
               </div>
             </div>
           </div>`;
@@ -388,22 +506,21 @@
           <div class="card-header">
             <span class="badge">Direct Social & Multi-Site Scan</span>
           </div>
-          <h3>"${raw}" ke liye baaki platforms check karein</h3>
-          <p>Login-protected apps aur 100+ sites ke bulk scanners:</p>
+          <h3>"${escapeHtml(raw)}" ke liye baaki platforms check karein</h3>
           <div class="links-grid">
-            <a class="ext-link" href="https://www.instagram.com/${u}/" target="_blank">Instagram ↗</a>
-            <a class="ext-link" href="https://x.com/${u}" target="_blank">X (Twitter) ↗</a>
-            <a class="ext-link" href="https://www.facebook.com/${u}" target="_blank">Facebook ↗</a>
-            <a class="ext-link" href="https://t.me/${u}" target="_blank">Telegram ↗</a>
-            <a class="ext-link" href="https://www.youtube.com/@${u}" target="_blank">YouTube ↗</a>
-            <a class="ext-link" href="https://in.pinterest.com/${u}/" target="_blank">Pinterest ↗</a>
-            <a class="ext-link" href="https://whatsmyname.app/" target="_blank">WhatsMyName (500+ Sites) ↗</a>
-            <a class="ext-link" href="https://www.google.com/search?q=%22${u}%22" target="_blank">Google Exact Match ↗</a>
+            <a class="ext-link" href="https://www.instagram.com/${u}/" target="_blank" rel="noopener">Instagram ↗</a>
+            <a class="ext-link" href="https://x.com/${u}" target="_blank" rel="noopener">X (Twitter) ↗</a>
+            <a class="ext-link" href="https://www.facebook.com/${u}" target="_blank" rel="noopener">Facebook ↗</a>
+            <a class="ext-link" href="https://t.me/${u}" target="_blank" rel="noopener">Telegram ↗</a>
+            <a class="ext-link" href="https://www.youtube.com/@${u}" target="_blank" rel="noopener">YouTube ↗</a>
+            <a class="ext-link" href="https://in.pinterest.com/${u}/" target="_blank" rel="noopener">Pinterest ↗</a>
+            <a class="ext-link" href="https://whatsmyname.app/" target="_blank" rel="noopener">WhatsMyName (500+ Sites) ↗</a>
+            <a class="ext-link" href="https://www.google.com/search?q=%22${u}%22" target="_blank" rel="noopener">Google Exact Match ↗</a>
           </div>
         </div>`;
     }
 
-    // 2. EMAIL LOOKUP (MD5 Gravatar + Live DNS MX Check + Username Pivot)
+    // 2. EMAIL LOOKUP
     function md5(str) {
       function cmn(q, a, b, x, s, t) { a = (((a + q) + (x + t)) << s) | (((a + q) + (x + t)) >>> (32 - s)); return (a + b) | 0; }
       function ff(a, b, c, d, x, s, t) { return cmn((b & c) | ((~b) & d), a, b, x, s, t); }
@@ -474,14 +591,13 @@
       updateUrlState('email', email);
 
       const resBox = document.getElementById('resultsArea');
-      renderStatus(`<span class="loader"></span> <b>${email}</b> ke records check ho rahe hain...`, false);
+      renderStatus(`<span class="loader"></span> <b>${escapeHtml(email)}</b> ke records check ho rahe hain...`, false);
 
       const [prefix, domain] = email.split('@');
       const hash = md5(email);
       const gravatarUrl = `https://www.gravatar.com/avatar/${hash}?s=200&d=404`;
       const q = encodeURIComponent(`"${email}"`);
 
-      // Live DNS MX check via Google Public DNS
       let mxStatus = 'Checking...';
       try {
         const dns = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=MX`).then(r => r.json());
@@ -492,22 +608,21 @@
         mxStatus = 'Domain: ' + domain;
       }
 
-      renderStatus(`✅ Email OSINT Results Ready for <b>${email}</b>`);
+      renderStatus(`✅ Email OSINT Results Ready for <b>${escapeHtml(email)}</b>`);
 
       resBox.innerHTML = `
         <div class="card" id="gravCard">
           <div class="card-header"><span class="badge">Gravatar & Domain Status</span></div>
-          <h3>${email}</h3>
-          <p>Mail Server: <b>${mxStatus}</b></p>
+          <h3>${escapeHtml(email)}</h3>
+          <p>Mail Server: <b>${escapeHtml(mxStatus)}</b></p>
           <p id="gravText" style="margin-top:4px;">Gravatar avatar scan ho raha hai...</p>
         </div>
 
         <div class="card">
           <div class="card-header"><span class="badge live">Username Pivot</span></div>
-          <h3>Username "${prefix}" ko social apps par scan karein</h3>
-          <p>Aksar log email ke shuru wale naam ko hi Instagram, GitHub, ya Reddit username rakhte hain.</p>
+          <h3>Username "${escapeHtml(prefix)}" ko social apps par scan karein</h3>
           <button class="btn-inline" onclick="switchTab('username'); searchUsername('${prefix.replace(/'/g, '')}')">
-            "${prefix}" ko Username Tab mein Auto-Scan Karein →
+            "${escapeHtml(prefix)}" ko Username Tab mein Auto-Scan Karein →
           </button>
         </div>
 
@@ -515,12 +630,12 @@
           <div class="card-header"><span class="badge">Deep Email OSINT Tools</span></div>
           <h3>Google Account, Breach & Web Mentions</h3>
           <div class="links-grid">
-            <a class="ext-link" href="https://epieos.com/" target="_blank">Epieos (Google Lookup) ↗</a>
-            <a class="ext-link" href="https://haveibeenpwned.com/" target="_blank">Have I Been Pwned ↗</a>
-            <a class="ext-link" href="https://www.google.com/search?q=${q}" target="_blank">Google Exact Email ↗</a>
-            <a class="ext-link" href="https://www.google.com/search?q=${q}+site:linkedin.com+OR+site:facebook.com+OR+site:instagram.com" target="_blank">Social Mentions ↗</a>
-            <a class="ext-link" href="https://www.google.com/search?q=${q}+filetype:pdf+OR+filetype:xlsx+OR+filetype:txt" target="_blank">Public Docs / Lists ↗</a>
-            <a class="ext-link" href="https://gravatar.com/${hash}" target="_blank">Gravatar JSON/Profile ↗</a>
+            <a class="ext-link" href="https://epieos.com/" target="_blank" rel="noopener">Epieos (Google Lookup) ↗</a>
+            <a class="ext-link" href="https://haveibeenpwned.com/" target="_blank" rel="noopener">Have I Been Pwned ↗</a>
+            <a class="ext-link" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Google Exact Email ↗</a>
+            <a class="ext-link" href="https://www.google.com/search?q=${q}+site:linkedin.com+OR+site:facebook.com+OR+site:instagram.com" target="_blank" rel="noopener">Social Mentions ↗</a>
+            <a class="ext-link" href="https://www.google.com/search?q=${q}+filetype:pdf+OR+filetype:xlsx+OR+filetype:txt" target="_blank" rel="noopener">Public Docs / Lists ↗</a>
+            <a class="ext-link" href="https://gravatar.com/${hash}" target="_blank" rel="noopener">Gravatar Profile ↗</a>
           </div>
         </div>`;
 
@@ -531,10 +646,10 @@
           <div class="profile-row">
             <img src="${gravatarUrl}" alt="Gravatar" />
             <div>
-              <h3>${email}</h3>
-              <p>Mail Server: <b>${mxStatus}</b></p>
+              <h3>${escapeHtml(email)}</h3>
+              <p>Mail Server: <b>${escapeHtml(mxStatus)}</b></p>
               <p>Is email par public Gravatar profile photo linked hai.</p>
-              <a class="ext-link" style="margin-top:8px;" href="https://gravatar.com/${hash}" target="_blank">Gravatar Profile Kholein ↗</a>
+              <a class="ext-link" style="margin-top:8px;" href="https://gravatar.com/${hash}" target="_blank" rel="noopener">Gravatar Profile Kholein ↗</a>
             </div>
           </div>`;
       };
@@ -567,15 +682,14 @@
           </div>
           <h3>+${fullNum}</h3>
           <p>Search Variations: <b>${last10}</b> • <b>0${last10}</b> • <b>+${fullNum}</b></p>
-          <p style="margin-top:4px;font-size:0.78rem;">Note: Operator aur circle MNP (portability) ke karan badal sakte hain.</p>
           <div class="links-grid">
-            <a class="ext-link" href="https://wa.me/${fullNum}" target="_blank">WhatsApp Profile Check ↗</a>
-            <a class="ext-link" href="https://t.me/+${fullNum}" target="_blank">Telegram Profile Check ↗</a>
-            <a class="ext-link" href="https://www.truecaller.com/search/in/${last10}" target="_blank">Truecaller Web ↗</a>
-            <a class="ext-link" href="https://sync.me/" target="_blank">Sync.ME Lookup ↗</a>
-            <a class="ext-link" href="https://www.google.com/search?q=${q}" target="_blank">Google Web Mentions ↗</a>
-            <a class="ext-link" href="https://www.google.com/search?q=${q}+site:facebook.com+OR+site:instagram.com+OR+site:justdial.com" target="_blank">Social & Business Sites ↗</a>
-            <a class="ext-link" href="https://www.google.com/search?q=${q}+filetype:pdf+OR+filetype:xlsx" target="_blank">Public PDF / Excel Lists ↗</a>
+            <a class="ext-link" href="https://wa.me/${fullNum}" target="_blank" rel="noopener">WhatsApp Profile Check ↗</a>
+            <a class="ext-link" href="https://t.me/+${fullNum}" target="_blank" rel="noopener">Telegram Profile Check ↗</a>
+            <a class="ext-link" href="https://www.truecaller.com/search/in/${last10}" target="_blank" rel="noopener">Truecaller Web ↗</a>
+            <a class="ext-link" href="https://sync.me/" target="_blank" rel="noopener">Sync.ME Lookup ↗</a>
+            <a class="ext-link" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Google Web Mentions ↗</a>
+            <a class="ext-link" href="https://www.google.com/search?q=${q}+site:facebook.com+OR+site:instagram.com+OR+site:justdial.com" target="_blank" rel="noopener">Social & Business Sites ↗</a>
+            <a class="ext-link" href="https://www.google.com/search?q=${q}+filetype:pdf+OR+filetype:xlsx" target="_blank" rel="noopener">Public PDF / Excel Lists ↗</a>
           </div>
         </div>`;
     }
@@ -613,33 +727,33 @@
           const decLon = (lon[0] + lon[1]/60 + lon[2]/3600) * (lonRef === 'W' ? -1 : 1);
           gpsHtml = `
             <p style="color:var(--green);"><b>GPS Location Found:</b> ${decLat.toFixed(5)}, ${decLon.toFixed(5)}</p>
-            <a class="ext-link" style="margin-top:8px;" href="https://maps.google.com/?q=${decLat},${decLon}" target="_blank">Google Maps par Exact Location Dekhein ↗</a>`;
+            <a class="ext-link" style="margin-top:8px;" href="https://maps.google.com/?q=${decLat},${decLon}" target="_blank" rel="noopener">Google Maps par Exact Location Dekhein ↗</a>`;
         }
 
         renderStatus(`✅ Photo Metadata & Reverse Search Ready`, false);
         resBox.innerHTML = `
           <div class="card">
             <div class="card-header"><span class="badge live">Hidden EXIF Metadata</span></div>
-            <h3>${file.name} (${(file.size / 1024).toFixed(1)} KB)</h3>
-            <p>Camera / Phone: <b>${device}</b></p>
-            <p>Date & Time: <b>${date}</b></p>
-            <p>Software: <b>${software}</b></p>
+            <h3>${escapeHtml(file.name)} (${(file.size / 1024).toFixed(1)} KB)</h3>
+            <p>Camera / Phone: <b>${escapeHtml(device)}</b></p>
+            <p>Date & Time: <b>${escapeHtml(date)}</b></p>
+            <p>Software: <b>${escapeHtml(software)}</b></p>
             ${gpsHtml}
           </div>
           <div class="card">
             <div class="card-header"><span class="badge">Reverse Face & Image Search</span></div>
             <h3>Internet par matching profiles dhoondhein</h3>
             <div class="links-grid">
-              <a class="ext-link" href="https://yandex.com/images/" target="_blank">Yandex Face Search ↗</a>
-              <a class="ext-link" href="https://lens.google.com/" target="_blank">Google Lens ↗</a>
-              <a class="ext-link" href="https://facecheck.id/" target="_blank">FaceCheck.ID ↗</a>
-              <a class="ext-link" href="https://tineye.com/" target="_blank">TinEye Reverse ↗</a>
+              <a class="ext-link" href="https://yandex.com/images/" target="_blank" rel="noopener">Yandex Face Search ↗</a>
+              <a class="ext-link" href="https://lens.google.com/" target="_blank" rel="noopener">Google Lens ↗</a>
+              <a class="ext-link" href="https://facecheck.id/" target="_blank" rel="noopener">FaceCheck.ID ↗</a>
+              <a class="ext-link" href="https://tineye.com/" target="_blank" rel="noopener">TinEye Reverse ↗</a>
             </div>
           </div>`;
       });
     }
 
-    // Auto-run from URL params (?q=...&type=email) just like fingerprint.to/demo
+    // URL Parameter Auto-Load
     window.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       const q = params.get('q');
@@ -648,7 +762,10 @@
         switchTab(type);
         if (type === 'email') searchEmail(q);
         else if (type === 'phone') searchPhone(q);
-        else searchUsername(q);
+        else if (type === 'osint') {
+          document.getElementById('osintSearchInput').value = q;
+          loadOsintFramework().then(() => filterOsintTree());
+        } else searchUsername(q);
       }
     });
   </script>
