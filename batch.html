@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Batch Email Lookup — OSINT Finder</title>
+  <title>Auto Batch Email Scanner</title>
   <style>
     :root {
       --bg: #090d16;
@@ -14,7 +14,7 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --green: #22c55e;
-      --amber: #f59e0b;
+      --red: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 14px; }
@@ -33,7 +33,7 @@
       border-radius: 14px; padding: 14px; margin-bottom: 12px;
     }
     .grid-inputs {
-      display: grid; grid-template-columns: 1fr 62px 62px 1fr; gap: 6px; margin-bottom: 10px;
+      display: grid; grid-template-columns: 1fr 60px 60px 1fr; gap: 6px; margin-bottom: 10px;
     }
     input {
       width: 100%; padding: 10px 8px; border-radius: 8px; border: 1px solid var(--border);
@@ -41,15 +41,17 @@
     }
     .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     button {
-      border: none; padding: 11px 10px; border-radius: 9px; font-weight: 800;
-      font-size: 0.82rem; cursor: pointer;
+      border: none; padding: 12px 10px; border-radius: 9px; font-weight: 800;
+      font-size: 0.84rem; cursor: pointer;
     }
     .btn-primary { background: var(--accent); color: #090d16; }
-    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-filter {
-      margin-top: 8px; width: 100%; background: rgba(245, 158, 11, 0.14);
-      color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35);
+    .btn-stop { background: rgba(239, 68, 68, 0.18); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    .progress-wrap {
+      margin-top: 10px; background: var(--bg); border-radius: 99px; height: 8px; overflow: hidden;
+      border: 1px solid var(--border);
     }
+    .progress-bar { height: 100%; width: 0%; background: var(--green); transition: width 0.2s; }
 
     .status {
       font-size: 0.8rem; color: var(--muted); margin-bottom: 10px;
@@ -60,19 +62,17 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
       padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .item.checked { border-color: rgba(34, 197, 94, 0.45); opacity: 0.78; }
-    .item.found { border-color: var(--green); background: rgba(34, 197, 94, 0.12); opacity: 1; }
-    .email-text { font-size: 0.83rem; font-weight: 700; word-break: break-all; }
-    .tag-mini {
-      display: inline-block; font-size: 0.68rem; padding: 2px 6px; border-radius: 5px;
-      margin-top: 3px; background: var(--bg); color: var(--muted);
+    .item.found { border-color: var(--green); background: rgba(34, 197, 94, 0.14); }
+    .email-text { font-size: 0.84rem; font-weight: 700; word-break: break-all; }
+    .tag-hit {
+      display: inline-block; font-size: 0.7rem; padding: 2px 7px; border-radius: 5px;
+      margin-top: 4px; background: var(--green); color: #090d16; font-weight: 800;
     }
-    .tag-mini.hit { background: var(--green); color: #090d16; font-weight: 800; }
     .actions { display: flex; gap: 6px; flex-shrink: 0; }
     .link-btn {
       text-decoration: none; background: var(--surface-2); color: var(--accent);
       border: 1px solid var(--border); padding: 7px 9px; border-radius: 7px;
-      font-size: 0.75rem; font-weight: 700; white-space: nowrap;
+      font-size: 0.75rem; font-weight: 700;
     }
     .link-btn.fp { background: var(--accent); color: #090d16; border: none; }
   </style>
@@ -80,8 +80,8 @@
 <body>
   <div class="container">
     <div class="topbar">
-      <div class="brand">OSINT<span>Batch</span></div>
-      <a class="back-link" href="./index.html">← Main Scanner</a>
+      <div class="brand">Auto<span>Scanner</span></div>
+      <a class="back-link" href="./index.html">← Main Site</a>
     </div>
 
     <div class="box">
@@ -92,96 +92,55 @@
         <input type="text" id="suffix" value="75@gmail.com" />
       </div>
       <div class="btn-row">
-        <button class="btn-primary" onclick="generateAll(false)">100 Emails Banayein</button>
-        <button class="btn-secondary" onclick="autoScanGravatar()">Auto-Scan Avatars</button>
+        <button class="btn-primary" id="scanBtn" onclick="startAutoScan()">▶ Auto-Scan All 101</button>
+        <button class="btn-stop" onclick="stopScan()">■ Stop</button>
       </div>
-      <button class="btn-filter" id="filterBtn" onclick="togglePriority()">
-        ★ Sirf Common / Birth Year Numbers Dikhayein (Top 32)
-      </button>
+      <div class="progress-wrap"><div class="progress-bar" id="progBar"></div></div>
     </div>
 
     <div class="status">
-      <span id="statusText">100 emails ready hain</span>
-      <span style="cursor:pointer;color:var(--accent);" onclick="clearChecked()">Reset Checked</span>
+      <span id="statusText">Start dabate hi khud scan shuru hoga</span>
+      <span id="hitCount" style="color:var(--green);font-weight:700;">Matches: 0</span>
     </div>
 
     <div id="emailList" class="list"></div>
   </div>
 
   <script>
-    let currentEmails = [];
-    let onlyPriority = false;
-    let foundSet = new Set();
+    let emails = [];
+    let hits = new Map();
+    let scanning = false;
 
-    function getChecked() {
-      try { return new Set(JSON.parse(localStorage.getItem("checked_emails") || "[]")); }
-      catch (e) { return new Set(); }
-    }
-
-    function markChecked(email) {
-      const set = getChecked();
-      set.add(email);
-      localStorage.setItem("checked_emails", JSON.stringify([...set]));
-      renderList();
-    }
-
-    function clearChecked() {
-      localStorage.removeItem("checked_emails");
-      renderList();
-    }
-
-    function isPriorityCode(code) {
-      const common = new Set(["00", "01", "02", "05", "07", "10", "11", "12", "75", "78", "80", "85", "90", "95", "99"]);
-      if (common.has(code)) return true;
-      const n = parseInt(code, 10);
-      return (n >= 19 && n <= 20) || (n >= 70 && n <= 99);
-    }
-
-    function togglePriority() {
-      onlyPriority = !onlyPriority;
-      document.getElementById("filterBtn").textContent = onlyPriority
-        ? "Sabhi 100 Emails Wapas Dikhayein"
-        : "★ Sirf Common / Birth Year Numbers Dikhayein (Top 32)";
-      generateAll(onlyPriority);
-    }
-
-    function generateAll(filterMode = onlyPriority) {
+    function buildList() {
       const prefix = document.getElementById("prefix").value.trim().toLowerCase();
       const start = parseInt(document.getElementById("startNum").value, 10) || 0;
       const end = parseInt(document.getElementById("endNum").value, 10) || 99;
       const suffix = document.getElementById("suffix").value.trim().toLowerCase();
 
-      currentEmails = [];
+      emails = [`${prefix}${suffix}`];
       for (let i = start; i <= end; i++) {
-        const code = String(i).padStart(2, "0");
-        if (filterMode && !isPriorityCode(code)) continue;
-        currentEmails.push(`${prefix}${code}${suffix}`);
+        emails.push(`${prefix}${String(i).padStart(2, "0")}${suffix}`);
       }
-      renderList();
+      render();
     }
 
-    function renderList() {
-      const checked = getChecked();
-      const box = document.getElementById("emailList");
-      const sorted = [...currentEmails].sort((a, b) => (foundSet.has(b) ? 1 : 0) - (foundSet.has(a) ? 1 : 0));
-      document.getElementById("statusText").textContent =
-        `Total: ${sorted.length} | Checked: ${checked.size} | Avatars: ${foundSet.size}`;
+    function render() {
+      const sorted = [...emails].sort((a, b) => (hits.has(b) ? 1 : 0) - (hits.has(a) ? 1 : 0));
+      document.getElementById("hitCount").textContent = `Matches: ${hits.size}`;
 
-      box.innerHTML = sorted.map(email => {
-        const isHit = foundSet.has(email);
-        const isDone = checked.has(email);
+      document.getElementById("emailList").innerHTML = sorted.map(email => {
+        const reason = hits.get(email);
         const fpUrl = `https://fingerprint.to/demo?q=${encodeURIComponent(email)}&type=email`;
         const gmUrl = `https://accounts.google.com/signin/v2/identifier?Email=${encodeURIComponent(email)}`;
-
         return `
-          <div class="item ${isHit ? "found" : isDone ? "checked" : ""}">
+          <div class="item ${reason ? "found" : ""}">
             <div>
               <div class="email-text">${email}</div>
-              ${isHit ? `<span class="tag-mini hit">● Avatar Found</span>` : isDone ? `<span class="tag-mini">✔ Checked</span>` : ""}
+              ${reason ? `<span class="tag-hit">✔ Match Found (${reason})</span>` : ""}
             </div>
             <div class="actions">
-              <a class="link-btn" href="${gmUrl}" target="_blank" rel="noopener" onclick="markChecked('${email}')">Gmail</a>
-              <a class="link-btn fp" href="${fpUrl}" target="_blank" rel="noopener" onclick="markChecked('${email}')">Fingerprint ↗</a>
+              <a class="link-btn" href="${gmUrl}" target="_blank" rel="noopener">Gmail</a>
+              <a class="link-btn fp" href="${fpUrl}" target="_blank" rel="noopener">Fingerprint ↗</a>
             </div>
           </div>`;
       }).join("");
@@ -250,7 +209,7 @@
       return out;
     }
 
-    function checkSingleAvatar(email) {
+    function checkGravatar(email) {
       return new Promise(resolve => {
         const img = new Image();
         img.onload = () => resolve(true);
@@ -259,17 +218,59 @@
       });
     }
 
-    async function autoScanGravatar() {
-      const status = document.getElementById("statusText");
-      for (let i = 0; i < currentEmails.length; i++) {
-        const email = currentEmails[i];
-        status.textContent = `Scanning ${i + 1} / ${currentEmails.length}...`;
-        if (await checkSingleAvatar(email)) foundSet.add(email);
+    async function checkBreach(email) {
+      try {
+        const res = await fetch(`https://api.xposedornot.com/v1/check-email/${encodeURIComponent(email)}`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const list = Array.isArray(data?.breaches) ? data.breaches.flat().filter(Boolean) : [];
+        return list.length > 0 ? list.slice(0, 2).join(", ") : null;
+      } catch (e) {
+        return null;
       }
-      renderList();
     }
 
-    window.addEventListener("DOMContentLoaded", () => generateAll(false));
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    async function startAutoScan() {
+      if (scanning) return;
+      buildList();
+      hits.clear();
+      scanning = true;
+
+      const status = document.getElementById("statusText");
+      const bar = document.getElementById("progBar");
+
+      for (let i = 0; i < emails.length; i++) {
+        if (!scanning) break;
+        const email = emails[i];
+        status.textContent = `Checking (${i + 1}/${emails.length}): ${email}`;
+        bar.style.width = `${Math.round(((i + 1) / emails.length) * 100)}%`;
+
+        const [hasGrav, breachSite] = await Promise.all([
+          checkGravatar(email),
+          checkBreach(email)
+        ]);
+
+        if (hasGrav || breachSite) {
+          hits.set(email, [hasGrav ? "Avatar" : "", breachSite ? `Site: ${breachSite}` : ""].filter(Boolean).join(" + "));
+          render();
+        }
+        await sleep(550);
+      }
+
+      scanning = false;
+      status.textContent = hits.size > 0
+        ? `✅ Scan Complete! ${hits.size} matching email sabse upar hain.`
+        : `Scan Complete: Public records mein koi match nahi mila.`;
+    }
+
+    function stopScan() {
+      scanning = false;
+      document.getElementById("statusText").textContent = "Scan roka gaya.";
+    }
+
+    window.addEventListener("DOMContentLoaded", buildList);
   </script>
 </body>
 </html>
